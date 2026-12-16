@@ -1,4 +1,4 @@
-// tools/gen.mjs <תיקיית הריפואים> — יוצר מהתצורה של כל אפליקציה את דף הבית, ולכל אפליקציה — «אודות» ו«מדיניות פרטיות».
+// tools/gen.mjs <תיקיית הריפואים> — יוצר מהתצורה של כל אפליקציה את «אודות» ו«מדיניות פרטיות» שלה; אין דף שמקשר בין האפליקציות.
 // המקור — app.config.js שבריפו של כל אפליקציה (השם, התיאור, הצבע והאייקון); הדפים נוצרים ואינם נערכים ביד.
 // ריצה שנייה — אפס שינוי, ו---check מפיל כשהעץ נבדל.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -47,7 +47,7 @@ const head = (a, sub) => `<header class="top"><div class="in">
 <img class="ic" src="${a.icon}" alt="" width="64" height="64">
 <div><h1>${esc(fullName(a))}</h1><p>${esc(sub)}</p></div>
 </div></header>`;
-const foot = a => `<footer class="foot"><a href="/">כל האפליקציות</a>${a ? ` · <a href="/about/${a.key}/">אודות</a> · <a href="/privacy/${a.key}/">מדיניות פרטיות</a>` : ''} · <a href="mailto:${CONTACT}">${CONTACT}</a></footer>`;
+const foot = a => `<footer class="foot"><a href="/about/${a.key}/">אודות</a> · <a href="/privacy/${a.key}/">מדיניות פרטיות</a> · <a href="mailto:${CONTACT}">${CONTACT}</a></footer>`;
 
 const about = a => page(fullName(a), a.color, `${head(a, a.desc)}
 <main class="in">
@@ -85,13 +85,8 @@ const privacy = a => page('מדיניות פרטיות — ' + fullName(a), a.co
 </main>
 ${foot(a)}`);
 
-const home = page('האפליקציות', '#3A6BBE', `<header class="top"><div class="in"><div><h1>האפליקציות</h1><p>אפליקציות פנימיות — הכניסה רק למשתמשים שאושרו</p></div></div></header>
-<main class="in"><ul class="apps">
-${apps.map(a => `<li style="--app:${a.color}"><a href="/about/${a.key}/"><img class="ic" src="${a.icon}" alt="" width="48" height="48"><span><b>${esc(fullName(a))}</b><small>${esc(a.desc)}</small></span></a></li>`).join('\n')}
-</ul></main>
-${foot(null)}`);
 
-const out = { 'index.html': home };
+const out = {};
 for (const a of apps) { out[`about/${a.key}/index.html`] = about(a); out[`privacy/${a.key}/index.html`] = privacy(a); }
 let diff = 0;
 for (const [f, txt] of Object.entries(out)) {
